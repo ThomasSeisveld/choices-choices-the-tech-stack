@@ -1,59 +1,40 @@
-# HerstelcompasAngular
+# Herstelkompas — Angular + Directus
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.31.
+The Angular recreation of the Herstelkompas client app. It includes a responsive dashboard, daily activity bingo, a four-question recovery check-in, before/after scan uploads, treatment history and treatment details.
 
-## Development server
+## Run locally
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+From this directory:
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open the local URL printed by Angular CLI. Without Directus configured, the app runs in demo mode with sample questions and activities; submitted check-ins are kept in this browser's local storage.
 
-```bash
-ng generate --help
-```
+Build for production with `npm run build`. Run the unit tests with `npm test`.
 
-## Building
+## Connect Directus
 
-To build the project run:
+Open the Directus control in the top-right of the app and enter the base URL for your Directus project, for example `https://your-project.directus.app`. Do not enter a password, static token, or other secret in the browser app. The URL is kept in local storage on this device.
 
-```bash
-ng build
-```
+The current Angular client uses the Directus REST API directly, so the Directus role/API permissions and CORS policy must allow the required operations. Configure only the minimum public permissions needed for the app:
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+- Read `activiteit` fields `id`, `label`, `state`.
+- Read `vraag` fields `id`, `stofje`, `vraag`.
+- Read, create, and update `behandeling` fields `id`, `datum`, `omschrijving`, `bingokaart`, and `vragenlijst`.
+- Create `scans` records and upload files through `/files`; allow read access to linked scan records and `/assets/{id}`.
 
-## Running unit tests
+The data field names above match the original app's Directus API calls. The original model describes `bingokaart` and `vragenlijst` as relations while some source code writes arrays of objects; verify the live collection field types and adjust the payload in `src/app/directus.service.ts` if your Directus schema expects relation IDs instead. This client-side integration is intended for a single-user public-permission setup. Do not expose private client records this way in a multi-user deployment; add a trusted server-side API and authentication/authorization first.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+If Directus is unavailable or a request is denied, reads fall back to demo content and saved entries remain on this device. That allows the interface to be explored without credentials, but local fallback records are not synchronized to Directus.
 
-```bash
-ng test
-```
+## App routes
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `/` — welcome dashboard
+- `/bingokaart` — activity states and daily save
+- `/vragenlijst` — one question from each of four categories
+- `/scans` — paired scan upload and descriptions
+- `/behandelingen` — history, period filter and sorting
+- `/behandelingen/:id` — treatment detail
